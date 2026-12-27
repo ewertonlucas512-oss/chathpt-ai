@@ -1,0 +1,35 @@
+
+from fastapi import FastAPI
+from pydantic import BaseModel
+
+app = FastAPI(title="CHATHPT AI")
+
+class VideoRequest(BaseModel):
+    prompt: str
+    style: str = "Cinematográfico"
+    format: str = "Vertical (9:16)"
+    duration: str = "30 segundos"
+
+@app.get("/")
+def home():
+    return {"message": "CHATHPT AI está funcionando!"}
+
+@app.post("/api/videos")
+def create_video(data: VideoRequest):
+    roteiro = [
+        f"Cena 1: Apresentação de {data.prompt}.",
+        "Cena 2: O mistério começa.",
+        "Cena 3: A tensão aumenta.",
+        "Cena 4: Uma grande revelação.",
+        "Cena 5: Final surpreendente."
+    ]
+
+    return {
+        "status": "roteiro_pronto",
+        "title": data.prompt,
+        "style": data.style,
+        "format": data.format,
+        "duration": data.duration,
+        "scenes": roteiro,
+        "message": "Roteiro criado! A geração de vídeo ainda será conectada."
+    }
