@@ -1,0 +1,48 @@
+name: Build CHATHPT APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Configurar Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Extrair projeto
+        run: |
+          mkdir app
+          unzip -o CHATHPT_AI_projeto_com_build_APK-1.zip -d app
+
+      - name: Preparar Android
+        working-directory: app
+        run: flutter create . --platforms=android,web --project-name=chathpt_ai
+
+      - name: Instalar dependências
+        working-directory: app
+        run: flutter pub get
+
+      - name: Compilar APK
+        working-directory: app
+        run: flutter build apk --release
+
+      - name: Salvar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: CHATHPT-APK
+          path: app/build/app/outputs/flutter-apk/app-release.apk
