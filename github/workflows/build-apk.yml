@@ -1,0 +1,47 @@
+name: Build CHATHPT APK
+
+on:
+workflow_dispatch:
+push:
+branches: [main]
+
+jobs:
+build:
+runs-on: ubuntu-latest
+
+steps:
+  - name: Baixar projeto
+    uses: actions/checkout@v4
+
+  - name: Extrair arquivos
+    run: |
+      sudo apt-get update
+      sudo apt-get install -y unzip
+      mkdir projeto
+      unzip -o CHATHPT_AI_projeto_com_build_APK-1.zip -d projeto
+
+  - name: Localizar projeto Flutter
+    run: |
+      FILE=$(find projeto -name pubspec.yaml | head -n 1)
+      if [ -z "$FILE" ]; then
+        echo "Projeto Flutter não encontrado no ZIP"
+        exit 1
+      fi
+      cp -r "$(dirname "$FILE")"/. .
+  
+  - name: Configurar Flutter
+    uses: subosito/flutter-action@v2
+    with:
+      channel: stable
+
+  - name: Instalar dependências
+    run: flutter pub get
+
+  - name: Criar APK
+    run: flutter build apk --release
+
+  - name: Salvar APK
+    uses: actions/upload-artifact@v4
+    with:
+      name: CHATHPT-APK
+      path: build/app/outputs/flutter-apk/app-release.apk
